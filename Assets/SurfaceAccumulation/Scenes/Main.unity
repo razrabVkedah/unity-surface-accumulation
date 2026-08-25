@@ -387,6 +387,7 @@ GameObject:
   m_Component:
   - component: {fileID: 591833281}
   - component: {fileID: 591833280}
+  - component: {fileID: 591833282}
   m_Layer: 0
   m_Name: Brush
   m_TagString: Untagged
@@ -407,8 +408,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   surface: {fileID: 1927582382}
+  accumulator: {fileID: 591833282}
   brushVisual: {fileID: 2073944512}
   moveAction: {fileID: 8637142012346618418, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
+  accumulateAction: {fileID: 4160939206770624014, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
   movementSpeed: 5
   baseRadius: 1.5
 --- !u!4 &591833281
@@ -420,13 +423,27 @@ Transform:
   m_GameObject: {fileID: 591833279}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 7.53, y: 0, z: 6.45}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2073944512}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &591833282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 591833279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4246f96ccd48441a866af8829ac5eb89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  surface: {fileID: 1927582382}
+  accumulationSpeed: 1
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -532,7 +549,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 2ff1e747d73d0d4478a4773ad01ae236, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
