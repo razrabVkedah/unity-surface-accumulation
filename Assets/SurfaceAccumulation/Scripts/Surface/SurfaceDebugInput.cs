@@ -5,7 +5,7 @@ namespace SurfaceAccumulation.Surface
 {
     public sealed class SurfaceDebugInput : MonoBehaviour
     {
-        [SerializeField] private RegularSurfaceMesh surface;
+        [SerializeField] private ChunkedSurface surface;
         [SerializeField, Min(0f)] private float heightSpeed = 1f;
 
         private void Update()
