@@ -17,6 +17,10 @@ namespace SurfaceAccumulation.Surface
 
         private HeightField _heightField;
         private SurfaceChunk[] _chunks;
+        private bool[] _dirtyChunks;
+
+        private int _chunkCountX;
+        private int _chunkCountZ;
 
         public int CellsX => cellsX;
         public int CellsZ => cellsZ;
@@ -24,6 +28,11 @@ namespace SurfaceAccumulation.Surface
         private void Awake()
         {
             Initialize();
+        }
+
+        private void LateUpdate()
+        {
+            RefreshDirtyChunks();
         }
 
         private void OnDestroy()
@@ -35,14 +44,14 @@ namespace SurfaceAccumulation.Surface
         {
             _heightField.AddHeight(x, z, amount);
 
-            RefreshAllChunks();
+            MarkChunksDirtyForSample(x, z);
         }
 
         public void ResetSurface()
         {
             _heightField.Reset();
 
-            RefreshAllChunks();
+            MarkAllChunksDirty();
         }
 
         private void Initialize()
@@ -54,16 +63,19 @@ namespace SurfaceAccumulation.Surface
 
         private void CreateChunks()
         {
-            var chunkCountX = Mathf.CeilToInt((float)cellsX / chunkCells);
-            var chunkCountZ = Mathf.CeilToInt((float)cellsZ / chunkCells);
+            _chunkCountX = Mathf.CeilToInt((float)cellsX / chunkCells);
+            _chunkCountZ = Mathf.CeilToInt((float)cellsZ / chunkCells);
 
-            _chunks = new SurfaceChunk[chunkCountX * chunkCountZ];
+            var chunkCount = _chunkCountX * _chunkCountZ;
+
+            _chunks = new SurfaceChunk[chunkCount];
+            _dirtyChunks = new bool[chunkCount];
 
             var chunkIndex = 0;
 
-            for (var chunkZ = 0; chunkZ < chunkCountZ; chunkZ++)
+            for (var chunkZ = 0; chunkZ < _chunkCountZ; chunkZ++)
             {
-                for (var chunkX = 0; chunkX < chunkCountX; chunkX++)
+                for (var chunkX = 0; chunkX < _chunkCountX; chunkX++)
                 {
                     var startCellX = chunkX * chunkCells;
                     var startCellZ = chunkZ * chunkCells;
@@ -89,12 +101,74 @@ namespace SurfaceAccumulation.Surface
             }
         }
 
-        private void RefreshAllChunks()
+        private void MarkChunksDirtyForSample(int sampleX, int sampleZ)
+        {
+            var maxChunkX = Mathf.Min(
+                sampleX / chunkCells,
+                _chunkCountX - 1);
+
+            var maxChunkZ = Mathf.Min(
+                sampleZ / chunkCells,
+                _chunkCountZ - 1);
+
+            var minChunkX = maxChunkX;
+            var minChunkZ = maxChunkZ;
+
+            if (sampleX > 0 &&
+                sampleX < cellsX &&
+                sampleX % chunkCells == 0)
+            {
+                minChunkX--;
+            }
+
+            if (sampleZ > 0 &&
+                sampleZ < cellsZ &&
+                sampleZ % chunkCells == 0)
+            {
+                minChunkZ--;
+            }
+
+            for (var chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++)
+            {
+                for (var chunkX = minChunkX; chunkX <= maxChunkX; chunkX++)
+                {
+                    MarkChunkDirty(chunkX, chunkZ);
+                }
+            }
+        }
+
+        private void MarkChunkDirty(int chunkX, int chunkZ)
+        {
+            var index = GetChunkIndex(chunkX, chunkZ);
+
+            _dirtyChunks[index] = true;
+        }
+
+        private void MarkAllChunksDirty()
+        {
+            for (var i = 0; i < _dirtyChunks.Length; i++)
+            {
+                _dirtyChunks[i] = true;
+            }
+        }
+
+        private void RefreshDirtyChunks()
         {
             for (var i = 0; i < _chunks.Length; i++)
             {
+                if (!_dirtyChunks[i])
+                {
+                    continue;
+                }
+
                 _chunks[i].Refresh();
+                _dirtyChunks[i] = false;
             }
+        }
+
+        private int GetChunkIndex(int chunkX, int chunkZ)
+        {
+            return chunkZ * _chunkCountX + chunkX;
         }
 
         private void DisposeChunks()
