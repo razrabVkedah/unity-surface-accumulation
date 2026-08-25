@@ -42,7 +42,19 @@ namespace SurfaceAccumulation.Surface
         {
             DisposeChunks();
         }
-        
+
+        public void AddHeight(int x, int z, float amount)
+        {
+            _heightField.AddHeight(x, z, amount);
+            MarkChunksDirtyForSample(x, z);
+        }
+
+        public void ResetSurface()
+        {
+            _heightField.Reset();
+            MarkAllChunksDirty();
+        }
+
         public Vector3 SurfaceToWorldPosition(Vector2 surfacePosition)
         {
             var localPosition = new Vector3(
@@ -53,24 +65,9 @@ namespace SurfaceAccumulation.Surface
             return transform.TransformPoint(localPosition);
         }
 
-        public void AddHeight(int x, int z, float amount)
-        {
-            _heightField.AddHeight(x, z, amount);
-
-            MarkChunksDirtyForSample(x, z);
-        }
-
-        public void ResetSurface()
-        {
-            _heightField.Reset();
-
-            MarkAllChunksDirty();
-        }
-
         private void Initialize()
         {
             _heightField = new HeightField(cellsX, cellsZ);
-
             CreateChunks();
         }
 
@@ -116,13 +113,8 @@ namespace SurfaceAccumulation.Surface
 
         private void MarkChunksDirtyForSample(int sampleX, int sampleZ)
         {
-            var maxChunkX = Mathf.Min(
-                sampleX / chunkCells,
-                _chunkCountX - 1);
-
-            var maxChunkZ = Mathf.Min(
-                sampleZ / chunkCells,
-                _chunkCountZ - 1);
+            var maxChunkX = Mathf.Min(sampleX / chunkCells, _chunkCountX - 1);
+            var maxChunkZ = Mathf.Min(sampleZ / chunkCells, _chunkCountZ - 1);
 
             var minChunkX = maxChunkX;
             var minChunkZ = maxChunkZ;
@@ -141,9 +133,14 @@ namespace SurfaceAccumulation.Surface
                 minChunkZ--;
             }
 
-            for (var chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++)
+            var dirtyMinChunkX = Mathf.Max(minChunkX - 1, 0);
+            var dirtyMaxChunkX = Mathf.Min(maxChunkX + 1, _chunkCountX - 1);
+            var dirtyMinChunkZ = Mathf.Max(minChunkZ - 1, 0);
+            var dirtyMaxChunkZ = Mathf.Min(maxChunkZ + 1, _chunkCountZ - 1);
+
+            for (var chunkZ = dirtyMinChunkZ; chunkZ <= dirtyMaxChunkZ; chunkZ++)
             {
-                for (var chunkX = minChunkX; chunkX <= maxChunkX; chunkX++)
+                for (var chunkX = dirtyMinChunkX; chunkX <= dirtyMaxChunkX; chunkX++)
                 {
                     MarkChunkDirty(chunkX, chunkZ);
                 }
@@ -153,7 +150,6 @@ namespace SurfaceAccumulation.Surface
         private void MarkChunkDirty(int chunkX, int chunkZ)
         {
             var index = GetChunkIndex(chunkX, chunkZ);
-
             _dirtyChunks[index] = true;
         }
 

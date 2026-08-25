@@ -412,8 +412,8 @@ MonoBehaviour:
   brushVisual: {fileID: 2073944512}
   moveAction: {fileID: 8637142012346618418, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
   accumulateAction: {fileID: 4160939206770624014, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
-  movementSpeed: 5
-  baseRadius: 1.5
+  movementSpeed: 10
+  baseRadius: 1
 --- !u!4 &591833281
 Transform:
   m_ObjectHideFlags: 0
@@ -623,11 +623,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d3187c609204d45aa7b392dc7507651, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cellsX: 64
-  cellsZ: 64
-  cellSize: 0.25
-  chunkCells: 16
-  surfaceMaterial: {fileID: 2100000, guid: 96be04a8ee9bcb146bf39bf93afd9658, type: 2}
+  cellsX: 256
+  cellsZ: 256
+  cellSize: 0.0625
+  chunkCells: 64
+  surfaceMaterial: {fileID: 2100000, guid: 17f67fa74ca148c4fb83a54ac4bfe353, type: 2}
 --- !u!1 &2073944511
 GameObject:
   m_ObjectHideFlags: 0

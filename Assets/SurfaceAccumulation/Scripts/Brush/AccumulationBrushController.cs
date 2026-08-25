@@ -18,6 +18,7 @@ namespace SurfaceAccumulation.Brush
         [SerializeField, Min(0.01f)] private float baseRadius = 1.5f;
 
         private Vector2 _surfacePosition;
+        private Vector2 _previousSurfacePosition;
 
         public Vector2 SurfacePosition => _surfacePosition;
         public float Radius => baseRadius;
@@ -26,14 +27,20 @@ namespace SurfaceAccumulation.Brush
         {
             if (surface == null)
             {
-                Debug.LogError("Surface reference is not assigned.", this);
+                Debug.LogError(
+                    "Surface reference is not assigned.",
+                    this);
+
                 enabled = false;
                 return;
             }
 
             if (accumulator == null)
             {
-                Debug.LogError("Accumulator reference is not assigned.", this);
+                Debug.LogError(
+                    "Accumulator reference is not assigned.",
+                    this);
+
                 enabled = false;
                 return;
             }
@@ -71,6 +78,8 @@ namespace SurfaceAccumulation.Brush
 
         private void Update()
         {
+            _previousSurfacePosition = _surfacePosition;
+
             UpdateMovement();
             UpdateAccumulation();
         }
@@ -80,6 +89,8 @@ namespace SurfaceAccumulation.Brush
             _surfacePosition = new Vector2(
                 surface.SurfaceWidth * 0.5f,
                 surface.SurfaceDepth * 0.5f);
+
+            _previousSurfacePosition = _surfacePosition;
         }
 
         private void UpdateMovement()
@@ -120,7 +131,8 @@ namespace SurfaceAccumulation.Brush
                 return;
             }
 
-            accumulator.Accumulate(
+            accumulator.AccumulateSweep(
+                _previousSurfacePosition,
                 _surfacePosition,
                 baseRadius,
                 Time.deltaTime);

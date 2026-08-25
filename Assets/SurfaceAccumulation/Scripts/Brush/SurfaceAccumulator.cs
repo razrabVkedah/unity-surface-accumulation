@@ -11,13 +11,50 @@ namespace SurfaceAccumulation.Brush
         [Header("Accumulation")]
         [SerializeField, Min(0f)] private float accumulationSpeed = 1f;
 
-        public void Accumulate(Vector2 position, float radius, float deltaTime)
+        public void AccumulateSweep(
+            Vector2 previousPosition,
+            Vector2 currentPosition,
+            float radius,
+            float deltaTime)
         {
             if (radius <= 0f || deltaTime <= 0f)
             {
                 return;
             }
 
+            var travelDistance = Vector2.Distance(
+                previousPosition,
+                currentPosition);
+
+            var sampleSpacing = surface.CellSize * 0.5f;
+
+            var sampleCount = Mathf.Max(
+                1,
+                Mathf.CeilToInt(travelDistance / sampleSpacing));
+
+            var sampleDeltaTime = deltaTime / sampleCount;
+
+            for (var i = 0; i < sampleCount; i++)
+            {
+                var t = (i + 0.5f) / sampleCount;
+
+                var samplePosition = Vector2.Lerp(
+                    previousPosition,
+                    currentPosition,
+                    t);
+
+                AccumulateSample(
+                    samplePosition,
+                    radius,
+                    sampleDeltaTime);
+            }
+        }
+
+        private void AccumulateSample(
+            Vector2 position,
+            float radius,
+            float deltaTime)
+        {
             var cellSize = surface.CellSize;
 
             var minX = Mathf.Max(
