@@ -24,6 +24,9 @@ namespace SurfaceAccumulation.Surface
 
         public int CellsX => cellsX;
         public int CellsZ => cellsZ;
+        public float CellSize => cellSize;
+        public float SurfaceWidth => cellsX * cellSize;
+        public float SurfaceDepth => cellsZ * cellSize;
 
         private void Awake()
         {
@@ -38,6 +41,16 @@ namespace SurfaceAccumulation.Surface
         private void OnDestroy()
         {
             DisposeChunks();
+        }
+        
+        public Vector3 SurfaceToWorldPosition(Vector2 surfacePosition)
+        {
+            var localPosition = new Vector3(
+                surfacePosition.x,
+                0f,
+                surfacePosition.y);
+
+            return transform.TransformPoint(localPosition);
         }
 
         public void AddHeight(int x, int z, float amount)

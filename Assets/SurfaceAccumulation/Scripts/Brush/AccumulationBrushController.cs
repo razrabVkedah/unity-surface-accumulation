@@ -1,0 +1,118 @@
+﻿using SurfaceAccumulation.Surface;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace SurfaceAccumulation.Brush
+{
+    public sealed class AccumulationBrushController : MonoBehaviour
+    {
+        [Header("References")]
+        [SerializeField] private ChunkedSurface surface;
+        [SerializeField] private Transform brushVisual;
+        [SerializeField] private InputActionReference moveAction;
+
+        [Header("Brush")]
+        [SerializeField, Min(0f)] private float movementSpeed = 5f;
+        [SerializeField, Min(0.01f)] private float baseRadius = 1.5f;
+
+        private Vector2 _surfacePosition;
+
+        public Vector2 SurfacePosition => _surfacePosition;
+        public float Radius => baseRadius;
+
+        private void Awake()
+        {
+            if (surface == null)
+            {
+                Debug.LogError("Surface reference is not assigned.", this);
+                enabled = false;
+                return;
+            }
+
+            InitializePosition();
+            UpdateTransform();
+            UpdateVisual();
+        }
+
+        private void OnEnable()
+        {
+            if (moveAction != null)
+            {
+                moveAction.action.Enable();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (moveAction != null)
+            {
+                moveAction.action.Disable();
+            }
+        }
+
+        private void Update()
+        {
+            UpdateMovement();
+        }
+
+        private void InitializePosition()
+        {
+            _surfacePosition = new Vector2(
+                surface.SurfaceWidth * 0.5f,
+                surface.SurfaceDepth * 0.5f);
+        }
+
+        private void UpdateMovement()
+        {
+            if (moveAction == null)
+            {
+                return;
+            }
+
+            var input = moveAction.action.ReadValue<Vector2>();
+            input = Vector2.ClampMagnitude(input, 1f);
+
+            if (input.sqrMagnitude <= 0f)
+            {
+                return;
+            }
+
+            var movement = input * movementSpeed * Time.deltaTime;
+
+            _surfacePosition += movement;
+
+            ClampPosition();
+            UpdateTransform();
+        }
+
+        private void ClampPosition()
+        {
+            _surfacePosition.x = Mathf.Clamp(
+                _surfacePosition.x,
+                0f,
+                surface.SurfaceWidth);
+
+            _surfacePosition.y = Mathf.Clamp(
+                _surfacePosition.y,
+                0f,
+                surface.SurfaceDepth);
+        }
+
+        private void UpdateTransform()
+        {
+            transform.position = surface.SurfaceToWorldPosition(_surfacePosition);
+        }
+
+        private void UpdateVisual()
+        {
+            if (brushVisual == null)
+            {
+                return;
+            }
+
+            var diameter = baseRadius * 2f;
+
+            brushVisual.localScale = Vector3.one * diameter;
+        }
+    }
+}
