@@ -5,19 +5,44 @@ namespace SurfaceAccumulation.Brush
 {
     public sealed class SurfaceAccumulator : MonoBehaviour
     {
+        private static readonly int[] KernelOffsetX =
+        {
+            -1, 0, 1,
+            -1, 0, 1,
+            -1, 0, 1
+        };
+
+        private static readonly int[] KernelOffsetZ =
+        {
+            -1, -1, -1,
+             0,  0,  0,
+             1,  1,  1
+        };
+
+        private static readonly float[] SmoothKernelWeights =
+        {
+            1f / 16f, 2f / 16f, 1f / 16f,
+            2f / 16f, 4f / 16f, 2f / 16f,
+            1f / 16f, 2f / 16f, 1f / 16f
+        };
+
         [Header("References")]
         [SerializeField] private ChunkedSurface surface;
 
         [Header("Accumulation")]
         [SerializeField, Min(0f)] private float accumulationSpeed = 1f;
+        [SerializeField, Range(0f, 1f)] private float smoothingStrength = 0.35f;
 
         public void AccumulateSweep(
             Vector2 previousPosition,
             Vector2 currentPosition,
-            float radius,
+            float previousRadius,
+            float currentRadius,
             float deltaTime)
         {
-            if (radius <= 0f || deltaTime <= 0f)
+            if (previousRadius <= 0f ||
+                currentRadius <= 0f ||
+                deltaTime <= 0f)
             {
                 return;
             }
@@ -43,9 +68,14 @@ namespace SurfaceAccumulation.Brush
                     currentPosition,
                     t);
 
+                var sampleRadius = Mathf.Lerp(
+                    previousRadius,
+                    currentRadius,
+                    t);
+
                 AccumulateSample(
                     samplePosition,
-                    radius,
+                    sampleRadius,
                     sampleDeltaTime);
             }
         }
@@ -105,9 +135,73 @@ namespace SurfaceAccumulation.Brush
                         influence *
                         deltaTime;
 
-                    surface.AddHeight(x, z, amount);
+                    ApplySmoothedAccumulation(x, z, amount);
                 }
             }
+        }
+
+        private void ApplySmoothedAccumulation(
+            int centerX,
+            int centerZ,
+            float amount)
+        {
+            var totalWeight = 0f;
+
+            for (var i = 0; i < 9; i++)
+            {
+                var sampleX = centerX + KernelOffsetX[i];
+                var sampleZ = centerZ + KernelOffsetZ[i];
+
+                if (!IsInsideSurface(sampleX, sampleZ))
+                {
+                    continue;
+                }
+
+                totalWeight += GetBlendedKernelWeight(i);
+            }
+
+            if (totalWeight <= 0f)
+            {
+                return;
+            }
+
+            for (var i = 0; i < 9; i++)
+            {
+                var sampleX = centerX + KernelOffsetX[i];
+                var sampleZ = centerZ + KernelOffsetZ[i];
+
+                if (!IsInsideSurface(sampleX, sampleZ))
+                {
+                    continue;
+                }
+
+                var normalizedWeight =
+                    GetBlendedKernelWeight(i) / totalWeight;
+
+                surface.AddHeight(
+                    sampleX,
+                    sampleZ,
+                    amount * normalizedWeight);
+            }
+        }
+
+        private float GetBlendedKernelWeight(int kernelIndex)
+        {
+            var sharpWeight = kernelIndex == 4 ? 1f : 0f;
+            var smoothWeight = SmoothKernelWeights[kernelIndex];
+
+            return Mathf.Lerp(
+                sharpWeight,
+                smoothWeight,
+                smoothingStrength);
+        }
+
+        private bool IsInsideSurface(int x, int z)
+        {
+            return x >= 0 &&
+                   x <= surface.CellsX &&
+                   z >= 0 &&
+                   z <= surface.CellsZ;
         }
     }
 }

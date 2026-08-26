@@ -412,8 +412,35 @@ MonoBehaviour:
   brushVisual: {fileID: 2073944512}
   moveAction: {fileID: 8637142012346618418, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
   accumulateAction: {fileID: 4160939206770624014, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
+  resetAction: {fileID: -6581235899609054887, guid: 4584fc56edbe7a54188156daa6f95db9, type: 3}
   movementSpeed: 10
   baseRadius: 1
+  radiusAmplitude: 0.5
+  radiusFrequency: 0.5
+  radiusCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!4 &591833281
 Transform:
   m_ObjectHideFlags: 0
@@ -443,7 +470,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   surface: {fileID: 1927582382}
-  accumulationSpeed: 1
+  accumulationSpeed: 3
+  smoothingStrength: 0.35
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
